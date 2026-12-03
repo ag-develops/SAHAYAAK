@@ -16,6 +16,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
@@ -62,6 +63,7 @@ public class AuthController {
         users.createIfMissing(request.phone());
         var authentication = new UsernamePasswordAuthenticationToken(
             request.phone(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
+        new ChangeSessionIdAuthenticationStrategy().onAuthentication(authentication, servletRequest, response);
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
