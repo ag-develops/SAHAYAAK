@@ -3,6 +3,7 @@ package com.sahaayak.backend.controller;
 import com.sahaayak.backend.service.OtpDeliveryService;
 import com.sahaayak.backend.service.OtpService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -14,6 +15,7 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,6 +37,11 @@ public class AuthController {
         this.contextRepository = contextRepository;
     }
 
+    @GetMapping("/csrf")
+    public java.util.Map<String, String> csrf(CsrfToken token) {
+        return java.util.Map.of("token", token.getToken());
+    }
+
     @PostMapping("/otp/request")
     public ResponseEntity<?> requestOtp(@Valid @RequestBody PhoneRequest request) {
         String otp = otpService.issue(request.phone());
@@ -43,7 +50,8 @@ public class AuthController {
     }
 
     @PostMapping("/otp/verify")
-    public ResponseEntity<?> verifyOtp(@Valid @RequestBody VerifyRequest request, HttpServletRequest servletRequest) {
+    public ResponseEntity<?> verifyOtp(@Valid @RequestBody VerifyRequest request,
+                                       HttpServletRequest servletRequest, HttpServletResponse response) {
         if (!otpService.verify(request.phone(), request.otp())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(java.util.Map.of("error", "Invalid or expired OTP."));
@@ -53,7 +61,7 @@ public class AuthController {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
-        contextRepository.saveContext(context, servletRequest, null);
+        contextRepository.saveContext(context, servletRequest, response);
         return ResponseEntity.ok(new UserResponse(request.phone(), true));
     }
 
