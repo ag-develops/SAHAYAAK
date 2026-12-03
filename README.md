@@ -44,7 +44,7 @@ In development, retrieve the OTP from the backend console. This delivery mode is
 
 - Implement a real SMS provider and fail closed if it is unavailable.
 - Replace the in-memory OTP store with Redis or a database and add persistent rate limiting by phone and IP.
-- Add a persistent user/account table and explicit registration/allow-list policy. In this prototype, successful phone verification authenticates that phone number; it does not prove the number was pre-registered.
+- A minimal persistent user table is initialized from backend/src/main/resources/schema.sql. A successful first phone verification creates an account automatically; add explicit invitation/registration policy if the service should be restricted to invited users.
 - Configure production cookie Secure=true, HTTPS, trusted CORS origins and deployment-specific SameSite policy.
 - Store database and HMAC secrets in a secrets manager, never in Git.
 - Add integration tests for CSRF, session fixation, OTP expiry/replay/brute force, logout and protected endpoints.
