@@ -2,6 +2,7 @@ package com.sahaayak.backend.controller;
 
 import com.sahaayak.backend.service.OtpDeliveryService;
 import com.sahaayak.backend.service.OtpService;
+import com.sahaayak.backend.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -29,12 +30,14 @@ public class AuthController {
     private final OtpService otpService;
     private final OtpDeliveryService delivery;
     private final SecurityContextRepository contextRepository;
+    private final UserRepository users;
 
     public AuthController(OtpService otpService, OtpDeliveryService delivery,
-                          SecurityContextRepository contextRepository) {
+                          SecurityContextRepository contextRepository, UserRepository users) {
         this.otpService = otpService;
         this.delivery = delivery;
         this.contextRepository = contextRepository;
+        this.users = users;
     }
 
     @GetMapping("/csrf")
@@ -56,6 +59,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(java.util.Map.of("error", "Invalid or expired OTP."));
         }
+        users.createIfMissing(request.phone());
         var authentication = new UsernamePasswordAuthenticationToken(
             request.phone(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
         SecurityContext context = SecurityContextHolder.createEmptyContext();
